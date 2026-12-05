@@ -106,8 +106,6 @@ export default function Alarms() {
           >
             <option>All Dryers</option>
             <option>Dryer 1</option>
-            <option>Dryer 2</option>
-            <option>Dryer 3</option>
           </select>
         </div>
 

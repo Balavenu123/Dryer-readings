@@ -14,41 +14,72 @@ let subscription = null;
 let connectionStatus = "Disconnected";
 let usingSimulator = true;
 
-// Map tags to nodeIds. Matches KEPServerEX channels: PSPL ELURU DRYER 11, 12, 13
+// Map tags to nodeIds. Matches KEPServerEX channel & device: CH1.D1
 const channelsMap = {
-  1: "PSPL ELURU DRYER 11",
-  2: "PSPL ELURU DRYER 12",
-  3: "PSPL ELURU DRYER 13"
+  1: "CH1.D1"
 };
 
 const tagDefinitions = {
   binStatus: {
-    completedBins: "BIN STATUS.COMPLETED BINS",
-    downAirUnderProcess: "BIN STATUS.DOWN AIR IS UNDER PROCESS",
-    emptyBins: "BIN STATUS.EMPTY BINS",
-    intakeUnderProcess: "BIN STATUS.INTAKE IS UNDER PROCESS",
-    totalBins: "BIN STATUS.TOTAL BINS",
-    upAirUnderProcess: "BIN STATUS.UP AIR IS UNDER PROCESS"
+    downAirUnderProcess: "DOWN AIR BINS",
+    emptyBins: "EMPTY BINS",
+    upAirUnderProcess: "UP AIR BINS"
   },
   tempRh: {
-    boilerHeaderTemp: "TEMPARATURE &  RH.BOILER HEADER TEMPERATURE",
-    boilerHeaderTopStartTemp: "TEMPARATURE &  RH.BOILER HEADER TEMPERATURE - TOP TUNNEL START TEMPERATURE",
-    bottomTunnelPressure: "TEMPARATURE &  RH.BOTTOM  TUNNEL PRESSURE",
-    bottomTunnelEndHumidity: "TEMPARATURE &  RH.BOTTOM TUNNEL END HUMIDITY",
-    bottomTunnelEndTemp: "TEMPARATURE &  RH.BOTTOM TUNNEL END TEMPERATUE",
-    bottomTunnelMidHumidity: "TEMPARATURE &  RH.BOTTOM TUNNEL MID HUMIDITY",
-    bottomTunnelMidTemp: "TEMPARATURE &  RH.BOTTOM TUNNEL MID TEMPERATUE",
-    bottomTunnelStartHumidity: "TEMPARATURE &  RH.BOTTOM TUNNEL START HUMIDITY",
-    bottomTunnelStartTemp: "TEMPARATURE &  RH.BOTTOM TUNNEL START TEMPERATUE",
-    topTunnelEndHumidity: "TEMPARATURE &  RH.TOP TUNNEL END HUMIDITY",
-    topTunnelEndTemp: "TEMPARATURE &  RH.TOP TUNNEL END TEMPERATUE",
-    topTunnelMidHumidity: "TEMPARATURE &  RH.TOP TUNNEL MID HUMIDITY",
-    topTunnelMidTemp: "TEMPARATURE &  RH.TOP TUNNEL MID TEMPERATUE",
-    topTunnelPressure: "TEMPARATURE &  RH.TOP TUNNEL PRESSURE",
-    topTunnelStartHumidity: "TEMPARATURE &  RH.TOP TUNNEL START HUMIDITY",
-    topTunnelStartTemp: "TEMPARATURE &  RH.TOP TUNNEL START TEMPERATUE"
+    bottomTunnelPressure: "LOWER TUNNEL PRESSURE (mmWc)",
+    bottomTunnelEndHumidity: "LOWER TUNNEL END RH (%)",
+    bottomTunnelEndTemp: "LOWER TUNNEL  END TEMP(°C)",
+    bottomTunnelMidHumidity: "LOWER TUNNEL MID RH(%)",
+    bottomTunnelMidTemp: "LOWER TUNNEL  MID TEMP (°C)",
+    bottomTunnelStartHumidity: "LOWER TUNNEL START RH(%)",
+    bottomTunnelStartTemp: "LOWER TUNNEL START TEMP (°C)",
+    topTunnelEndHumidity: "UPPER TUNNEL END RH(%)",
+    topTunnelEndTemp: "UPPER TUNNEL  END TEMP (°C)",
+    topTunnelMidHumidity: "UPPER TUNNEL MID RH(%)",
+    topTunnelMidTemp: "UPPER TUNNEL MID TEMP (°C)",
+    topTunnelPressure: "UPPER TUNNEL PRESSURE (mmWc)",
+    topTunnelStartHumidity: "UPPER TUNNEL START  RH (%)",
+    topTunnelStartTemp: "UPPER TUNNEL TEMP (°C)"
   }
 };
+
+let resolvedNodeIds = {};
+
+function normalizeTagName(name) {
+  return String(name || "").replace(/\s+/g, " ").trim().toUpperCase();
+}
+
+async function resolveChannelTags(activeSession, channelName) {
+  const map = {};
+  const normalizedToNodeId = new Map();
+
+  try {
+    const browseResult = await activeSession.browse(`ns=2;s=${channelName}`);
+    if (browseResult.references) {
+      for (const ref of browseResult.references) {
+        const displayName = ref.displayName?.text || ref.browseName?.name || "";
+        const norm = normalizeTagName(displayName);
+        if (norm) {
+          normalizedToNodeId.set(norm, ref.nodeId.toString());
+        }
+      }
+      console.log(`[OPC UA] Browsed ${normalizedToNodeId.size} tags under ${channelName}`);
+    }
+  } catch (err) {
+    console.warn(`[OPC UA] Browse failed for ${channelName}, using direct NodeIds: ${err.message}`);
+  }
+
+  for (const [groupKey, tags] of Object.entries(tagDefinitions)) {
+    map[groupKey] = {};
+    for (const [fieldKey, tagPath] of Object.entries(tags)) {
+      const normTarget = normalizeTagName(tagPath);
+      map[groupKey][fieldKey] =
+        normalizedToNodeId.get(normTarget) || `ns=2;s=${channelName}.${tagPath}`;
+    }
+  }
+
+  return map;
+}
 
 function getEndpointUrl() {
   try {
@@ -61,6 +92,7 @@ function getEndpointUrl() {
 }
 
 export async function connectOpcUa() {
+  await cleanup();
   const endpointUrl = getEndpointUrl();
   console.log(`[OPC UA] Attempting connection to: ${endpointUrl}`);
   
@@ -86,6 +118,11 @@ export async function connectOpcUa() {
     connectionStatus = "Connected";
     usingSimulator = false;
 
+    resolvedNodeIds = {};
+    for (const [dryerIdStr, channelName] of Object.entries(channelsMap)) {
+      resolvedNodeIds[dryerIdStr] = await resolveChannelTags(session, channelName);
+    }
+
     // Create subscription to monitor tags in real time
     subscription = ClientSubscription.create(session, {
       requestedPublishingInterval: 1000,
@@ -103,10 +140,11 @@ export async function connectOpcUa() {
     // Monitor tags for each dryer channel & device
     for (const [dryerIdStr, channelName] of Object.entries(channelsMap)) {
       const dryerId = parseInt(dryerIdStr);
+      const channelTags = resolvedNodeIds[dryerIdStr] || {};
       
       for (const [groupKey, tags] of Object.entries(tagDefinitions)) {
         for (const [fieldKey, tagPath] of Object.entries(tags)) {
-          const nodeId = `ns=2;s=${channelName}.${tagPath}`;
+          const nodeId = channelTags[groupKey]?.[fieldKey] || `ns=2;s=${channelName}.${tagPath}`;
           try {
             const itemToMonitor = {
               nodeId: nodeId,
@@ -157,10 +195,11 @@ export async function connectOpcUa() {
       const dryerId = parseInt(dryerIdStr);
       const dryer = telemetry.find(d => d.dryerId === dryerId);
       if (!dryer) continue;
+      const channelTags = resolvedNodeIds[dryerIdStr] || {};
 
       for (const [groupKey, tags] of Object.entries(tagDefinitions)) {
         for (const [fieldKey, tagPath] of Object.entries(tags)) {
-          const nodeId = `ns=2;s=${channelName}.${tagPath}`;
+          const nodeId = channelTags[groupKey]?.[fieldKey] || `ns=2;s=${channelName}.${tagPath}`;
           try {
             const result = await session.read({ nodeId, attributeId: AttributeIds.Value });
             if (result.statusCode.toString().includes('Good') && result.value && result.value.value !== undefined) {
@@ -222,10 +261,11 @@ export async function pollAllTags() {
     const dryerId = parseInt(dryerIdStr);
     const dryer = telemetry.find(d => d.dryerId === dryerId);
     if (!dryer) continue;
+    const channelTags = resolvedNodeIds[dryerIdStr] || {};
 
     for (const [groupKey, tags] of Object.entries(tagDefinitions)) {
       for (const [fieldKey, tagPath] of Object.entries(tags)) {
-        const nodeId = `ns=2;s=${channelName}.${tagPath}`;
+        const nodeId = channelTags[groupKey]?.[fieldKey] || `ns=2;s=${channelName}.${tagPath}`;
         try {
           const result = await session.read({ nodeId, attributeId: AttributeIds.Value });
           if (result.statusCode.toString().includes('Good') && result.value && result.value.value !== undefined) {

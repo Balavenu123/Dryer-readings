@@ -27,15 +27,7 @@ export default function Sidebar() {
       <nav className="flex-1 mt-10 space-y-1 px-2">
         <NavLink to="/dryer/1" className={getLinkClass}>
           <span className="material-symbols-outlined">air</span>
-          <span>Dryer 11</span>
-        </NavLink>
-        <NavLink to="/dryer/2" className={getLinkClass}>
-          <span className="material-symbols-outlined">air</span>
-          <span>Dryer 12</span>
-        </NavLink>
-        <NavLink to="/dryer/3" className={getLinkClass}>
-          <span className="material-symbols-outlined">air</span>
-          <span>Dryer 13</span>
+          <span>Dryer 1 (D1)</span>
         </NavLink>
         <NavLink to="/alarms" className={getLinkClass}>
           <span className="material-symbols-outlined">notifications_active</span>

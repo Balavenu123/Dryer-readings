@@ -6,13 +6,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const settingsPath = path.join(__dirname, '../config/settings.json');
 
-// Default initial state matching KEPServerEX Channels: PSPL ELURU DRYER 11, 12, 13
+// Default initial state matching KEPServerEX Channel/Device: CH1.D1
 let dryers = [
   {
     dryerId: 1,
-    name: "Dryer 11",
-    channelName: "PSPL ELURU DRYER 11",
-    moduleId: "D-011",
+    name: "Dryer 1",
+    channelName: "CH1.D1",
+    moduleId: "D1",
     status: "Running",
     timestamp: new Date().toISOString(),
     topTemp: 145.0,
@@ -20,16 +20,16 @@ let dryers = [
     topPressure: 2.4,
     bottomPressure: 2.3,
     binStatus: {
-      completedBins: 12,
+      completedBins: null,
       downAirUnderProcess: 1,
       emptyBins: 4,
-      intakeUnderProcess: 1,
-      totalBins: 16,
+      intakeUnderProcess: null,
+      totalBins: null,
       upAirUnderProcess: 1
     },
     tempRh: {
-      boilerHeaderTemp: 152.4,
-      boilerHeaderTopStartTemp: 148.2,
+      boilerHeaderTemp: null,
+      boilerHeaderTopStartTemp: null,
       bottomTunnelPressure: 2.3,
       bottomTunnelEndHumidity: 45.2,
       bottomTunnelEndTemp: 138.5,
@@ -45,82 +45,6 @@ let dryers = [
       topTunnelStartHumidity: 52.3,
       topTunnelStartTemp: 147.8
     }
-  },
-  {
-    dryerId: 2,
-    name: "Dryer 12",
-    channelName: "PSPL ELURU DRYER 12",
-    moduleId: "D-012",
-    status: "Running",
-    timestamp: new Date().toISOString(),
-    topTemp: 148.0,
-    bottomTemp: 146.0,
-    topPressure: 2.5,
-    bottomPressure: 2.4,
-    binStatus: {
-      completedBins: 10,
-      downAirUnderProcess: 1,
-      emptyBins: 6,
-      intakeUnderProcess: 0,
-      totalBins: 16,
-      upAirUnderProcess: 1
-    },
-    tempRh: {
-      boilerHeaderTemp: 154.8,
-      boilerHeaderTopStartTemp: 150.1,
-      bottomTunnelPressure: 2.4,
-      bottomTunnelEndHumidity: 46.8,
-      bottomTunnelEndTemp: 141.0,
-      bottomTunnelMidHumidity: 51.5,
-      bottomTunnelMidTemp: 146.0,
-      bottomTunnelStartHumidity: 56.2,
-      bottomTunnelStartTemp: 148.5,
-      topTunnelEndHumidity: 43.5,
-      topTunnelEndTemp: 144.1,
-      topTunnelMidHumidity: 49.2,
-      topTunnelMidTemp: 148.0,
-      topTunnelPressure: 2.5,
-      topTunnelStartHumidity: 53.8,
-      topTunnelStartTemp: 151.0
-    }
-  },
-  {
-    dryerId: 3,
-    name: "Dryer 13",
-    channelName: "PSPL ELURU DRYER 13",
-    moduleId: "D-013",
-    status: "Stopped",
-    timestamp: new Date().toISOString(),
-    topTemp: 24.0,
-    bottomTemp: 23.0,
-    topPressure: 0.1,
-    bottomPressure: 0.1,
-    binStatus: {
-      completedBins: 0,
-      downAirUnderProcess: 0,
-      emptyBins: 16,
-      intakeUnderProcess: 0,
-      totalBins: 16,
-      upAirUnderProcess: 0
-    },
-    tempRh: {
-      boilerHeaderTemp: 26.5,
-      boilerHeaderTopStartTemp: 25.0,
-      bottomTunnelPressure: 0.1,
-      bottomTunnelEndHumidity: 70.0,
-      bottomTunnelEndTemp: 22.8,
-      bottomTunnelMidHumidity: 71.2,
-      bottomTunnelMidTemp: 23.0,
-      bottomTunnelStartHumidity: 72.0,
-      bottomTunnelStartTemp: 23.5,
-      topTunnelEndHumidity: 69.5,
-      topTunnelEndTemp: 23.8,
-      topTunnelMidHumidity: 70.5,
-      topTunnelMidTemp: 24.0,
-      topTunnelPressure: 0.1,
-      topTunnelStartHumidity: 71.0,
-      topTunnelStartTemp: 24.5
-    }
   }
 ];
 
@@ -129,19 +53,10 @@ let alarms = [
   {
     id: "a1",
     severity: "CRITICAL",
-    machine: "Dryer 11",
+    machine: "Dryer 1",
     sensor: "T_OUT_HI",
     description: "Bottom tunnel end temperature exceeds high limit",
     timestamp: new Date(Date.now() - 3600000).toISOString(),
-    status: "Active"
-  },
-  {
-    id: "a2",
-    severity: "WARNING",
-    machine: "Dryer 12",
-    sensor: "P_IN_HI",
-    description: "Top tunnel pressure approaching critical threshold",
-    timestamp: new Date(Date.now() - 1800000).toISOString(),
     status: "Active"
   }
 ];

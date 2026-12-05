@@ -101,7 +101,11 @@ export default function Settings() {
               <input 
                 type="text"
                 value={opcIp}
-                onChange={(e) => setOpcIp(e.target.value)}
+                onChange={(e) => {
+                  const newIp = e.target.value;
+                  setOpcIp(newIp);
+                  setEndpointUrl(`opc.tcp://${newIp}:${opcPort}`);
+                }}
                 className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-on-surface focus:border-primary font-label-mono outline-none"
               />
               <div className="mt-4">
@@ -109,7 +113,11 @@ export default function Settings() {
                 <input 
                   type="number"
                   value={opcPort}
-                  onChange={(e) => setOpcPort(e.target.value)}
+                  onChange={(e) => {
+                    const newPort = e.target.value;
+                    setOpcPort(newPort);
+                    setEndpointUrl(`opc.tcp://${opcIp}:${newPort}`);
+                  }}
                   className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-on-surface focus:border-primary font-label-mono outline-none"
                 />
               </div>
