@@ -229,16 +229,11 @@ export function toggleDryerStatus(dryerId) {
         topPressure: isRun ? 2.4 : 0.1,
         bottomPressure: isRun ? 2.3 : 0.1,
         binStatus: {
-          completedBins: isRun ? 12 : 0,
           downAirUnderProcess: isRun ? 1 : 0,
           emptyBins: isRun ? 4 : 16,
-          intakeUnderProcess: isRun ? 1 : 0,
-          totalBins: 16,
           upAirUnderProcess: isRun ? 1 : 0
         },
         tempRh: {
-          boilerHeaderTemp: isRun ? 152.4 : 26.5,
-          boilerHeaderTopStartTemp: isRun ? 148.2 : 25.0,
           bottomTunnelPressure: isRun ? 2.3 : 0.1,
           bottomTunnelEndHumidity: isRun ? 45.2 : 70.0,
           bottomTunnelEndTemp: isRun ? 138.5 : 22.8,
@@ -257,20 +252,6 @@ export function toggleDryerStatus(dryerId) {
       };
     }
     return d;
-  });
-  return dryers;
-}
-
-// Called by the bridge endpoint to inject real KEPServer data from site PC
-export function updateTelemetryFromBridge(bridgeDryers) {
-  const limits = getLimits();
-  bridgeDryers.forEach(bridgeDryer => {
-    const dryer = dryers.find(d => d.dryerId === bridgeDryer.dryerId);
-    if (dryer) {
-      Object.assign(dryer, bridgeDryer);
-      dryer.timestamp = new Date().toISOString();
-      checkLimitsAndRaiseAlarms(dryer, limits);
-    }
   });
   return dryers;
 }
