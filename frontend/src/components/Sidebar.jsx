@@ -34,7 +34,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
       <nav className="flex-1 mt-10 space-y-1 px-2">
         <NavLink to="/dryer/1" className={getLinkClass} onClick={onClose}>
           <span className="material-symbols-outlined">air</span>
-          <span>Dryer 3 (D3)</span>
+          <span>Aishwarya Dryer 3</span>
         </NavLink>
         {user?.role === 'superadmin' && (
           <NavLink to="/settings" className={getLinkClass} onClick={onClose}>

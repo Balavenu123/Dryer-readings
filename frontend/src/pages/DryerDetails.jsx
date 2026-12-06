@@ -70,10 +70,15 @@ export default function DryerDetails() {
       {/* SCADA Unit Header Bar */}
       <div className="w-full max-w-[1260px] bg-[#111827] border-2 border-[#334155] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className={`w-3 h-3 rounded-sm ${isRunning ? 'bg-[#00FF66] shadow-[0_0_8px_#00FF66]' : 'bg-[#EF4444] shadow-[0_0_8px_#EF4444]'}`}></span>
-          <span className="text-sm sm:text-base font-bold tracking-widest uppercase text-white">
-            DRYER 3 — HMI MONITOR
-          </span>
+          <span className={`w-3 h-3 rounded-sm shrink-0 ${isRunning ? 'bg-[#00FF66] shadow-[0_0_8px_#00FF66]' : 'bg-[#EF4444] shadow-[0_0_8px_#EF4444]'}`}></span>
+          <div className="flex flex-col">
+            <span className="text-sm sm:text-base font-bold tracking-wider uppercase text-white leading-tight">
+              Aishwarya Dryer 3
+            </span>
+            <span className="text-[11px] tracking-widest uppercase text-[#94A3B8]">
+              SCADA monitoring system
+            </span>
+          </div>
         </div>
 
         <button
