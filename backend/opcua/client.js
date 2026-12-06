@@ -1,16 +1,16 @@
 import { OPCUAClient, AttributeIds, ClientSubscription, TimestampsToReturn } from "node-opcua";
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { getTelemetry } from '../services/simulator.js';
+import { getConfigPath } from '../config/paths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const settingsPath = path.join(__dirname, '../config/settings.json');
+const settingsPath = getConfigPath('settings.json');
 
 let client = null;
 let session = null;
 let subscription = null;
+let reconnectTimer = null;
+let isConnecting = false;
 let connectionStatus = "Disconnected";
 let usingSimulator = true;
 
@@ -20,26 +20,23 @@ const channelsMap = {
 };
 
 const tagDefinitions = {
-  binStatus: {
-    downAirUnderProcess: "DOWN AIR BINS",
-    emptyBins: "EMPTY BINS",
-    upAirUnderProcess: "UP AIR BINS"
-  },
   tempRh: {
-    bottomTunnelPressure: "LOWER TUNNEL PRESSURE (mmWc)",
-    bottomTunnelEndHumidity: "LOWER TUNNEL END RH (%)",
-    bottomTunnelEndTemp: "LOWER TUNNEL  END TEMP(°C)",
-    bottomTunnelMidHumidity: "LOWER TUNNEL MID RH(%)",
-    bottomTunnelMidTemp: "LOWER TUNNEL  MID TEMP (°C)",
-    bottomTunnelStartHumidity: "LOWER TUNNEL START RH(%)",
-    bottomTunnelStartTemp: "LOWER TUNNEL START TEMP (°C)",
-    topTunnelEndHumidity: "UPPER TUNNEL END RH(%)",
-    topTunnelEndTemp: "UPPER TUNNEL  END TEMP (°C)",
-    topTunnelMidHumidity: "UPPER TUNNEL MID RH(%)",
-    topTunnelMidTemp: "UPPER TUNNEL MID TEMP (°C)",
-    topTunnelPressure: "UPPER TUNNEL PRESSURE (mmWc)",
-    topTunnelStartHumidity: "UPPER TUNNEL START  RH (%)",
-    topTunnelStartTemp: "UPPER TUNNEL TEMP (°C)"
+    bottomTunnelPressure: "LOWER TUNNEL PRESSURE",
+    bottomTunnelEndHumidity: "LOWER TUNNEL END RH",
+    bottomTunnelEndTemp: "LOWER TUNNEL END TEMP",
+    bottomTunnelMidHumidity: "LOWER TUNNEL MID RH",
+    bottomTunnelMidTemp: "LOWER TUNNEL MID TEMP",
+    bottomTunnelStartHumidity: "LOWER TUNNEL START RH",
+    bottomTunnelStartTemp: "LOWER TUNNEL START TEMP",
+    bottomTunnelAvgTemp: "LOWER TUNNEL AVERAGE TEMP",
+    topTunnelEndHumidity: "UPPER TUNNEL END RH",
+    topTunnelEndTemp: "UPPER TUNNEL END TEMP",
+    topTunnelMidHumidity: "UPPER TUNNEL MID RH",
+    topTunnelMidTemp: "UPPER TUNNEL MID TEMP",
+    topTunnelPressure: "UPPER TUNNEL PRESSURE",
+    topTunnelStartHumidity: "UPPER TUNNEL START RH",
+    topTunnelStartTemp: "UPPER TUNNEL START TEMP",
+    topTunnelAvgTemp: "UPPER TUNNEL AVERAGE TEMP"
   }
 };
 
@@ -82,16 +79,39 @@ async function resolveChannelTags(activeSession, channelName) {
 }
 
 function getEndpointUrl() {
+  if (process.env.OPC_UA_ENDPOINT) {
+    return process.env.OPC_UA_ENDPOINT;
+  }
   try {
     const raw = fs.readFileSync(settingsPath, 'utf8');
     const settings = JSON.parse(raw);
-    return settings.opcUaEndpoint;
+    if (settings.opcServerIp) {
+      const port = settings.opcServerPort || 49320;
+      return `opc.tcp://${settings.opcServerIp}:${port}`;
+    }
+    return settings.opcUaEndpoint || "opc.tcp://127.0.0.1:49320";
   } catch (error) {
-    return "opc.tcp://alpha12-server:4840";
+    return "opc.tcp://127.0.0.1:49320";
   }
 }
 
+function scheduleReconnect(delayMs = 10000) {
+  if (reconnectTimer) return;
+  console.log(`[OPC UA] Will retry connecting in ${delayMs / 1000}s...`);
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    connectOpcUa().catch(console.error);
+  }, delayMs);
+}
+
 export async function connectOpcUa() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  if (isConnecting) return;
+  isConnecting = true;
+
   await cleanup();
   const endpointUrl = getEndpointUrl();
   console.log(`[OPC UA] Attempting connection to: ${endpointUrl}`);
@@ -107,6 +127,13 @@ export async function connectOpcUa() {
         initialDelay: 500,
         maxDelay: 1000
       }
+    });
+
+    client.on("connection_lost", () => {
+      console.warn("[OPC UA] Connection lost. Falling back to simulator and scheduling reconnect.");
+      connectionStatus = "Disconnected";
+      usingSimulator = true;
+      cleanup().finally(() => scheduleReconnect(10000));
     });
 
     await client.connect(endpointUrl);
@@ -230,7 +257,10 @@ export async function connectOpcUa() {
     console.warn(`[OPC UA] Connection failed: ${error.message}. Falling back to telemetry simulator.`);
     connectionStatus = "Disconnected";
     usingSimulator = true;
-    cleanup();
+    await cleanup();
+    scheduleReconnect(10000);
+  } finally {
+    isConnecting = false;
   }
 }
 

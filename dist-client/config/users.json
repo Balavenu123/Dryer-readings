@@ -1,0 +1,9 @@
+[
+  {
+    "id": "superadmin",
+    "username": "superadmin",
+    "passwordHash": "$2b$10$CQMcoXKpsevlYYrxLsT2bu7BWfCmT6R2WMFG7RPB.QoUreVhMd9xu",
+    "role": "superadmin",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+]

@@ -91,25 +91,26 @@ export default function Settings() {
         <section className="space-y-4">
           <div className="flex items-center gap-2 mb-2">
             <span className="material-symbols-outlined text-primary">lan</span>
-            <h3 className="font-headline-md text-on-background">Connectivity</h3>
+            <h3 className="font-headline-md text-on-background">KEPServerEX Connection</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Server details */}
-            <div className="p-6 bg-surface-container rounded-lg border border-outline-variant hover:border-primary/50 transition-colors">
-              <label className="block font-label-sm text-on-surface-variant mb-2">KEPServerEX Connection (IP)</label>
-              <input 
-                type="text"
-                value={opcIp}
-                onChange={(e) => {
-                  const newIp = e.target.value;
-                  setOpcIp(newIp);
-                  setEndpointUrl(`opc.tcp://${newIp}:${opcPort}`);
-                }}
-                className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-on-surface focus:border-primary font-label-mono outline-none"
-              />
-              <div className="mt-4">
-                <label className="block font-label-sm text-on-surface-variant mb-2">Port</label>
+          <div className="p-6 bg-surface-container rounded-lg border border-outline-variant hover:border-primary/50 transition-colors space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block font-label-sm text-on-surface-variant mb-2">KEPServerEX PC IP Address</label>
+                <input 
+                  type="text"
+                  value={opcIp}
+                  onChange={(e) => {
+                    const newIp = e.target.value;
+                    setOpcIp(newIp);
+                    setEndpointUrl(`opc.tcp://${newIp}:${opcPort}`);
+                  }}
+                  placeholder="e.g. 192.168.1.105 or 127.0.0.1"
+                  className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-on-surface focus:border-primary font-label-mono outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-label-sm text-on-surface-variant mb-2">OPC UA Port</label>
                 <input 
                   type="number"
                   value={opcPort}
@@ -123,147 +124,65 @@ export default function Settings() {
               </div>
             </div>
 
-            {/* OPC UA endpoint details */}
-            <div className="p-6 bg-surface-container rounded-lg border border-outline-variant hover:border-primary/50 transition-colors flex flex-col justify-between">
-              <div>
-                <label className="block font-label-sm text-on-surface-variant mb-2">OPC UA Endpoint URL</label>
-                <input 
-                  type="text"
-                  value={endpointUrl}
-                  onChange={(e) => setEndpointUrl(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-on-surface focus:border-primary font-label-mono outline-none"
-                />
-              </div>
-
-              {/* Status and link test */}
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className={`text-sm flex items-center gap-2 font-semibold ${
-                    opcStatus.status === 'Connected' ? 'text-secondary' : opcStatus.usingSimulator ? 'text-tertiary' : 'text-error'
-                  }`}>
-                    <span className={`w-2 h-2 rounded-full ${
-                      opcStatus.status === 'Connected' ? 'bg-secondary animate-pulse' : opcStatus.usingSimulator ? 'bg-tertiary animate-pulse' : 'bg-error'
-                    }`}></span>
-                    {opcStatus.status === 'Connected' ? 'Connection Active' : opcStatus.usingSimulator ? 'Running Simulation' : 'Offline'}
+            {/* Status and link test */}
+            <div className="pt-2 border-t border-outline-variant/50 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <span className={`text-sm flex items-center gap-2 font-semibold ${
+                  opcStatus.status === 'Connected' ? 'text-secondary' : opcStatus.usingSimulator ? 'text-tertiary' : 'text-error'
+                }`}>
+                  <span className={`w-2 h-2 rounded-full ${
+                    opcStatus.status === 'Connected' ? 'bg-secondary animate-pulse' : opcStatus.usingSimulator ? 'bg-tertiary animate-pulse' : 'bg-error'
+                  }`}></span>
+                  {opcStatus.status === 'Connected' ? 'Connected to KEPServerEX' : opcStatus.usingSimulator ? 'Waiting for KEPServerEX (Auto-retrying every 10s — Simulation Active)' : 'Offline'}
+                </span>
+                <span className="text-xs font-label-mono text-on-surface-variant">
+                  Auto-Endpoint: opc.tcp://{opcIp}:{opcPort}
+                </span>
+                {testResult && (
+                  <span className={`text-xs ${testResult.success ? 'text-secondary' : 'text-error'}`}>
+                    Test Result: {testResult.message}
                   </span>
-                  
-                  {testResult && (
-                    <span className={`text-xs ${testResult.success ? 'text-secondary' : 'text-error'}`}>
-                      Test Result: {testResult.message}
-                    </span>
-                  )}
-                </div>
-
-                <button 
-                  type="button"
-                  onClick={handleTestLink}
-                  disabled={testing}
-                  className="bg-primary hover:bg-primary/95 text-on-primary px-4 py-2 rounded font-label-sm transition-colors uppercase tracking-wider disabled:opacity-50 cursor-pointer"
-                >
-                  {testing ? 'Testing...' : 'Test Link'}
-                </button>
+                )}
               </div>
-            </div>
 
+              <button 
+                type="button"
+                onClick={handleTestLink}
+                disabled={testing}
+                className="bg-primary hover:bg-primary/95 text-on-primary px-4 py-2 rounded font-label-sm transition-colors uppercase tracking-wider disabled:opacity-50 cursor-pointer"
+              >
+                {testing ? 'Testing...' : 'Test Link'}
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* Limits and Refresh section */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
-          {/* Refresh interval slider */}
-          <section className="lg:col-span-1 space-y-4">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="material-symbols-outlined text-primary">tune</span>
-              <h3 className="font-headline-md text-on-background">System</h3>
-            </div>
-            <div className="p-6 bg-surface-container rounded-lg border border-outline-variant h-full flex flex-col justify-between min-h-[180px]">
-              <div>
-                <label className="block font-label-sm text-on-surface-variant mb-2">Refresh Interval</label>
-                <div className="flex items-center gap-4">
-                  <input 
-                    type="range"
-                    min="1"
-                    max="60"
-                    value={refreshInterval}
-                    onChange={(e) => setRefreshInterval(e.target.value)}
-                    className="flex-1 accent-primary cursor-pointer"
-                  />
-                  <span className="font-label-mono text-primary bg-primary-container/20 px-3 py-1 rounded">{refreshInterval}s</span>
-                </div>
+        {/* Refresh section */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="material-symbols-outlined text-primary">tune</span>
+            <h3 className="font-headline-md text-on-background">System</h3>
+          </div>
+          <div className="p-6 bg-surface-container rounded-lg border border-outline-variant flex flex-col justify-between gap-4">
+            <div>
+              <label className="block font-label-sm text-on-surface-variant mb-2">Refresh Interval</label>
+              <div className="flex items-center gap-4">
+                <input 
+                  type="range"
+                  min="1"
+                  max="60"
+                  value={refreshInterval}
+                  onChange={(e) => setRefreshInterval(e.target.value)}
+                  className="flex-1 accent-primary cursor-pointer"
+                />
+                <span className="font-label-mono text-primary bg-primary-container/20 px-3 py-1 rounded">{refreshInterval}s</span>
               </div>
-              <p className="text-xs text-on-surface-variant leading-relaxed">
-                Faster refresh increases network load but provides higher fidelity real-time telemetry.
-              </p>
             </div>
-          </section>
-
-          {/* Alarm High Limits */}
-          <section className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="material-symbols-outlined text-primary">warning</span>
-              <h3 className="font-headline-md text-on-background">Alarm Limits</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              
-              {/* Temperature limits */}
-              <div className="p-6 bg-surface-container rounded-lg border border-outline-variant">
-                <h4 className="font-label-sm text-on-surface-variant mb-4 uppercase font-semibold">Temperature (°C)</h4>
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] uppercase text-error mb-1 block font-bold">Critical High</span>
-                    <input 
-                      type="number"
-                      step="0.1"
-                      value={tempCritical}
-                      onChange={(e) => setTempCritical(e.target.value)}
-                      className="w-full bg-surface-container-low border border-error/30 rounded px-3 py-2 text-on-surface font-label-mono outline-none focus:border-error"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[10px] uppercase text-tertiary mb-1 block font-bold">Warning High</span>
-                    <input 
-                      type="number"
-                      step="0.1"
-                      value={tempWarning}
-                      onChange={(e) => setTempWarning(e.target.value)}
-                      className="w-full bg-surface-container-low border border-tertiary/30 rounded px-3 py-2 text-on-surface font-label-mono outline-none focus:border-tertiary"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Pressure limits */}
-              <div className="p-6 bg-surface-container rounded-lg border border-outline-variant">
-                <h4 className="font-label-sm text-on-surface-variant mb-4 uppercase font-semibold">Pressure (bar)</h4>
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] uppercase text-error mb-1 block font-bold">Critical High</span>
-                    <input 
-                      type="number"
-                      step="0.1"
-                      value={pressCritical}
-                      onChange={(e) => setPressCritical(e.target.value)}
-                      className="w-full bg-surface-container-low border border-error/30 rounded px-3 py-2 text-on-surface font-label-mono outline-none focus:border-error"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[10px] uppercase text-tertiary mb-1 block font-bold">Warning High</span>
-                    <input 
-                      type="number"
-                      step="0.1"
-                      value={pressWarning}
-                      onChange={(e) => setPressWarning(e.target.value)}
-                      className="w-full bg-surface-container-low border border-tertiary/30 rounded px-3 py-2 text-on-surface font-label-mono outline-none focus:border-tertiary"
-                    />
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </section>
-
-        </div>
+            <p className="text-xs text-on-surface-variant leading-relaxed">
+              Faster refresh increases network load but provides higher fidelity real-time telemetry.
+            </p>
+          </div>
+        </section>
 
         {/* Form Submit Action */}
         <div className="flex justify-end pt-4 border-t border-outline-variant">

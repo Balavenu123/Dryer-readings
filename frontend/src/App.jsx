@@ -1,14 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
-import Footer from './components/Footer';
 
 import Login from './pages/Login';
 import DryerDetails from './pages/DryerDetails';
-import Alarms from './pages/Alarms';
 import Trends from './pages/Trends';
 import Settings from './pages/Settings';
 import Admin from './pages/Admin';
@@ -45,18 +43,26 @@ function RequireSuperAdmin({ children }) {
   return children;
 }
 
+// ── Admin or super admin route ──────────────────────────────────────────────
+function RequireAdmin({ children }) {
+  const { user } = useAuth();
+  if (user?.role !== 'superadmin' && user?.role !== 'admin') {
+    return <Navigate to="/dryer/1" replace />;
+  }
+  return children;
+}
+
 // ── Main app layout (requires auth) ────────────────────────────────────────
 function MainLayout() {
   const { token } = useAuth();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const getPageTitle = () => {
     const path = location.pathname;
     if (path.startsWith('/dryer/')) {
-      const id = path.split('/')[2];
-      return `Dryer ${id} Details`;
+      return 'Dryer 3 Details';
     }
-    if (path === '/alarms') return 'Alarms Management';
     if (path === '/trends') return 'Historical Trends';
     if (path === '/settings') return 'System Configuration';
     if (path === '/admin') return 'User Management';
@@ -66,28 +72,33 @@ function MainLayout() {
   return (
     <SocketProvider token={token}>
       <div className="flex min-h-screen overflow-hidden bg-background text-on-background">
-        <Sidebar />
-        <div className="flex-1 ml-[260px] flex flex-col h-screen relative">
-          <Header title={getPageTitle()} />
+        <Sidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+        <div className="flex-1 md:ml-[260px] flex flex-col h-screen relative w-full">
+          <Header title={getPageTitle()} onMenuClick={() => setMobileMenuOpen(true)} />
           <main className="flex-1 mt-16 overflow-y-auto bg-background flex flex-col">
             <Routes>
               <Route path="/" element={<Navigate to="/dryer/1" replace />} />
               <Route path="/dryer/:id" element={<DryerDetails />} />
-              <Route path="/alarms" element={<Alarms />} />
               <Route path="/trends" element={<Trends />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route
+                path="/settings"
+                element={
+                  <RequireSuperAdmin>
+                    <Settings />
+                  </RequireSuperAdmin>
+                }
+              />
               <Route
                 path="/admin"
                 element={
-                  <RequireSuperAdmin>
+                  <RequireAdmin>
                     <Admin />
-                  </RequireSuperAdmin>
+                  </RequireAdmin>
                 }
               />
               <Route path="*" element={<Navigate to="/dryer/1" replace />} />
             </Routes>
           </main>
-          <Footer />
         </div>
       </div>
     </SocketProvider>

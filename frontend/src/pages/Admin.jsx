@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext';
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || '';
 
 export default function Admin() {
-  const { authFetch } = useAuth();
+  const { authFetch, user } = useAuth();
+  const isSuperAdmin = user?.role === 'superadmin';
 
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
@@ -13,6 +14,7 @@ export default function Admin() {
   // Create user form state
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [newRole, setNewRole] = useState('monitor');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [createError, setCreateError] = useState('');
   const [createSuccess, setCreateSuccess] = useState('');
@@ -54,13 +56,18 @@ export default function Admin() {
     try {
       const res = await authFetch(`${BACKEND_URL}/api/auth/users`, {
         method: 'POST',
-        body: JSON.stringify({ username: newUsername.trim(), password: newPassword })
+        body: JSON.stringify({
+          username: newUsername.trim(),
+          password: newPassword,
+          role: isSuperAdmin ? newRole : 'monitor'
+        })
       });
       const data = await res.json();
       if (res.ok) {
-        setCreateSuccess(`User "${data.username}" created successfully`);
+        setCreateSuccess(`${data.role === 'admin' ? 'Admin' : 'Monitor'} "${data.username}" created successfully`);
         setNewUsername('');
         setNewPassword('');
+        setNewRole('monitor');
         fetchUsers();
       } else {
         setCreateError(data.error || 'Failed to create user');
@@ -112,24 +119,26 @@ export default function Admin() {
     }
   };
 
-  const monitorUsers = users.filter(u => u.role !== 'superadmin');
+  const managedUsers = users.filter(u => u.role !== 'superadmin');
 
   return (
-    <div className="p-6 flex-1 overflow-y-auto max-w-4xl mx-auto w-full">
+    <div className="p-4 sm:p-6 flex-1 overflow-y-auto max-w-4xl mx-auto w-full">
       <div className="mb-8">
         <h2 className="font-headline-md text-xl font-bold text-on-background mb-1">User Management</h2>
         <p className="text-on-surface-variant text-sm font-label-sm">
-          Create and manage monitor accounts. Monitor users can view dryer data but cannot access admin settings.
+          {isSuperAdmin
+            ? 'Create and manage admin and monitor accounts.'
+            : 'Create and manage monitor accounts. Monitor users can view dryer data only.'}
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        {/* ── Create New Monitor User ───────────────────────── */}
+        {/* ── Create New User ───────────────────────────────── */}
         <div className="bg-surface-container border border-outline-variant rounded-lg p-6">
           <h3 className="font-bold uppercase tracking-widest text-sm text-primary mb-5 flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px]">person_add</span>
-            Create Monitor User
+            {isSuperAdmin ? 'Create Admin / Monitor' : 'Create Monitor User'}
           </h3>
 
           <form onSubmit={handleCreate} className="flex flex-col gap-4">
@@ -174,6 +183,20 @@ export default function Admin() {
               </div>
             </div>
 
+            {isSuperAdmin && (
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] uppercase tracking-widest text-on-surface-variant font-label-sm">Role</label>
+                <select
+                  value={newRole}
+                  onChange={e => setNewRole(e.target.value)}
+                  className="bg-surface-container-low border border-outline-variant rounded px-3 py-2.5 text-on-background text-sm outline-none focus:border-primary cursor-pointer"
+                >
+                  <option value="monitor">Monitor (View Dryer Data Only)</option>
+                  <option value="admin">Admin (Can Create Monitors, No Settings)</option>
+                </select>
+              </div>
+            )}
+
             {createError && (
               <div className="flex items-center gap-2 bg-error-container/30 border border-error/40 rounded px-3 py-2">
                 <span className="material-symbols-outlined text-[14px] text-error">error</span>
@@ -201,13 +224,13 @@ export default function Admin() {
           </form>
         </div>
 
-        {/* ── Monitor Users List ────────────────────────────── */}
+        {/* ── Users List ──────────────────────────────────── */}
         <div className="bg-surface-container border border-outline-variant rounded-lg p-6">
           <h3 className="font-bold uppercase tracking-widest text-sm text-primary mb-5 flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px]">group</span>
-            Monitor Users
+            {isSuperAdmin ? 'Admin & Monitor Users' : 'Monitor Users'}
             <span className="ml-auto bg-surface-container-high text-on-surface-variant text-[10px] font-label-mono px-2 py-0.5 rounded-full">
-              {monitorUsers.length}
+              {managedUsers.length}
             </span>
           </h3>
 
@@ -218,14 +241,14 @@ export default function Admin() {
             </div>
           ) : fetchError ? (
             <div className="text-error text-sm py-4">{fetchError}</div>
-          ) : monitorUsers.length === 0 ? (
+          ) : managedUsers.length === 0 ? (
             <div className="flex flex-col items-center py-10 text-on-surface-variant/40 gap-2">
               <span className="material-symbols-outlined text-[36px]">group_off</span>
-              <span className="text-sm font-label-sm">No monitor users yet</span>
+              <span className="text-sm font-label-sm">No users yet</span>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              {monitorUsers.map(u => (
+              {managedUsers.map(u => (
                 <div key={u.id} className="flex items-center justify-between bg-surface-container-low border border-outline-variant/60 rounded px-4 py-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center">

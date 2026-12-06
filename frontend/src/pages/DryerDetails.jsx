@@ -18,102 +18,161 @@ export default function DryerDetails() {
   }
 
   const isRunning = dryer.status === 'Running';
-  const bin = dryer.binStatus || {};
   const tempRh = dryer.tempRh || {};
 
-  const formatVal = (val, dataType) => {
-    if (val == null) return '####';
-    if (dataType === 'Word') return Math.round(val);
-    return val;
-  };
+  const formatVal = (val) => (val != null ? val : '####');
 
   const upperTunnelTags = [
-    { label: 'UPPER TUNNEL PRESSURE (mmWc)', address: 'MD314', dataType: 'Float', value: tempRh.topTunnelPressure, unit: 'mmWc' },
-    { label: 'UPPER TUNNEL TEMP (°C)', address: 'MD314', dataType: 'Float', value: tempRh.topTunnelStartTemp, unit: '°C' },
-    { label: 'UPPER TUNNEL START RH (%)', address: 'MD310', dataType: 'Float', value: tempRh.topTunnelStartHumidity, unit: '%' },
-    { label: 'UPPER TUNNEL MID TEMP (°C)', address: 'MD320', dataType: 'Float', value: tempRh.topTunnelMidTemp, unit: '°C' },
-    { label: 'UPPER TUNNEL MID RH(%)', address: 'MD316', dataType: 'Float', value: tempRh.topTunnelMidHumidity, unit: '%' },
-    { label: 'UPPER TUNNEL END TEMP (°C)', address: 'MD320', dataType: 'Float', value: tempRh.topTunnelEndTemp, unit: '°C' },
-    { label: 'UPPER TUNNEL END RH(%)', address: 'MD316', dataType: 'Float', value: tempRh.topTunnelEndHumidity, unit: '%' },
+    { label: 'UPPER TUNNEL START TEMP', value: tempRh.topTunnelStartTemp, unit: '°C', color: 'text-[#00FF66]' },
+    { label: 'UPPER TUNNEL START RH', value: tempRh.topTunnelStartHumidity, unit: '%', color: 'text-[#38BDF8]' },
+    { label: 'UPPER TUNNEL MID TEMP', value: tempRh.topTunnelMidTemp, unit: '°C', color: 'text-[#00FF66]' },
+    { label: 'UPPER TUNNEL MID RH', value: tempRh.topTunnelMidHumidity, unit: '%', color: 'text-[#38BDF8]' },
+    { label: 'UPPER TUNNEL END TEMP', value: tempRh.topTunnelEndTemp, unit: '°C', color: 'text-[#00FF66]' },
+    { label: 'UPPER TUNNEL END RH', value: tempRh.topTunnelEndHumidity, unit: '%', color: 'text-[#38BDF8]' },
   ];
 
   const lowerTunnelTags = [
-    { label: 'LOWER TUNNEL PRESSURE (mmWc)', address: 'MD332', dataType: 'Float', value: tempRh.bottomTunnelPressure, unit: 'mmWc' },
-    { label: 'LOWER TUNNEL START TEMP (°C)', address: 'MD314', dataType: 'Float', value: tempRh.bottomTunnelStartTemp, unit: '°C' },
-    { label: 'LOWER TUNNEL START RH(%)', address: 'MD310', dataType: 'Float', value: tempRh.bottomTunnelStartHumidity, unit: '%' },
-    { label: 'LOWER TUNNEL MID TEMP (°C)', address: 'MD320', dataType: 'Float', value: tempRh.bottomTunnelMidTemp, unit: '°C' },
-    { label: 'LOWER TUNNEL MID RH(%)', address: 'MD316', dataType: 'Float', value: tempRh.bottomTunnelMidHumidity, unit: '%' },
-    { label: 'LOWER TUNNEL END TEMP(°C)', address: 'MD328', dataType: 'Float', value: tempRh.bottomTunnelEndTemp, unit: '°C' },
-    { label: 'LOWER TUNNEL END RH (%)', address: 'MD324', dataType: 'Float', value: tempRh.bottomTunnelEndHumidity, unit: '%' },
+    { label: 'LOWER TUNNEL START TEMP', value: tempRh.bottomTunnelStartTemp, unit: '°C', color: 'text-[#00FF66]' },
+    { label: 'LOWER TUNNEL START RH', value: tempRh.bottomTunnelStartHumidity, unit: '%', color: 'text-[#38BDF8]' },
+    { label: 'LOWER TUNNEL MID TEMP', value: tempRh.bottomTunnelMidTemp, unit: '°C', color: 'text-[#00FF66]' },
+    { label: 'LOWER TUNNEL MID RH', value: tempRh.bottomTunnelMidHumidity, unit: '%', color: 'text-[#38BDF8]' },
+    { label: 'LOWER TUNNEL END TEMP', value: tempRh.bottomTunnelEndTemp, unit: '°C', color: 'text-[#00FF66]' },
+    { label: 'LOWER TUNNEL END RH', value: tempRh.bottomTunnelEndHumidity, unit: '%', color: 'text-[#38BDF8]' },
   ];
 
-  const binTags = [
-    { label: 'UP AIR BINS', address: 'MW320', dataType: 'Word', value: bin.upAirUnderProcess, unit: '' },
-    { label: 'DOWN AIR BINS', address: 'MW324', dataType: 'Word', value: bin.downAirUnderProcess, unit: '' },
-    { label: 'EMPTY BINS', address: 'MW320', dataType: 'Word', value: bin.emptyBins, unit: '' },
+  const tunnels = [
+    {
+      title: 'UPPER TUNNEL',
+      avgLabel: 'UPPER TUNNEL AVERAGE TEMP',
+      avgValue: tempRh.topTunnelAvgTemp,
+      pressureLabel: 'UPPER TUNNEL PRESSURE',
+      pressureValue: tempRh.topTunnelPressure,
+      startTemp: tempRh.topTunnelStartTemp,
+      midTemp: tempRh.topTunnelMidTemp,
+      endTemp: tempRh.topTunnelEndTemp,
+      rows: upperTunnelTags,
+    },
+    {
+      title: 'LOWER TUNNEL',
+      avgLabel: 'LOWER TUNNEL AVERAGE TEMP',
+      avgValue: tempRh.bottomTunnelAvgTemp,
+      pressureLabel: 'LOWER TUNNEL PRESSURE',
+      pressureValue: tempRh.bottomTunnelPressure,
+      startTemp: tempRh.bottomTunnelStartTemp,
+      midTemp: tempRh.bottomTunnelMidTemp,
+      endTemp: tempRh.bottomTunnelEndTemp,
+      rows: lowerTunnelTags,
+    },
   ];
-
-  // HMI Styles
-  const hmiContainerStyle = "min-h-full bg-[#BDBDBD] p-8 text-black font-sans font-bold flex flex-col items-center gap-6 overflow-y-auto";
-  const boxStyle = "bg-[#808080] border-2 border-black flex flex-col p-4 shadow-sm";
-  const titleStyle = "text-[#0000B3] text-center text-[1.4rem] font-black mb-6 uppercase";
-  const rowStyle = "flex justify-between items-center mb-4 text-[13px] gap-3";
-  const labelContainerStyle = "flex flex-col";
-  const labelStyle = "text-black uppercase";
-  const metaStyle = "text-[11px] text-black/80 font-mono";
-  const valueContainerStyle = "flex gap-2 items-center shrink-0";
-  const valueStyle = "text-[#00FF00] tracking-wider text-lg drop-shadow-[0_0_2px_rgba(0,0,0,0.8)]";
-  const unitStyle = "text-white text-sm drop-shadow-[0_0_2px_rgba(0,0,0,0.8)]";
-
-  const renderRows = (rows) =>
-    rows.map((tag) => (
-      <div key={`${tag.label}-${tag.address}`} className={rowStyle}>
-        <div className={labelContainerStyle}>
-          <span className={labelStyle}>{tag.label}</span>
-          <span className={metaStyle}>
-            {tag.address} · {tag.dataType} · 100ms
-          </span>
-        </div>
-        <div className={valueContainerStyle}>
-          <span className={valueStyle}>{formatVal(tag.value, tag.dataType)}</span>
-          {tag.unit && <span className={unitStyle}>{tag.unit}</span>}
-        </div>
-      </div>
-    ));
 
   return (
-    <div className={hmiContainerStyle}>
-      <div className="w-full max-w-[1300px] flex justify-between items-center mb-[-0.5rem]">
-        <div className="text-xs font-mono uppercase bg-black/15 border border-black/40 px-3 py-1.5 rounded">
-          KEPServerEX: CH1.D1 · 17 Tags · Scan Rate: 100ms · Scaling: None
+    <div className="min-h-full bg-[#090E17] p-3 sm:p-5 md:p-6 text-[#E2E8F0] font-mono flex flex-col items-center gap-4 overflow-y-auto">
+      {/* SCADA Unit Header Bar */}
+      <div className="w-full max-w-[1260px] bg-[#111827] border-2 border-[#334155] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className={`w-3 h-3 rounded-sm ${isRunning ? 'bg-[#00FF66] shadow-[0_0_8px_#00FF66]' : 'bg-[#EF4444] shadow-[0_0_8px_#EF4444]'}`}></span>
+          <span className="text-sm sm:text-base font-bold tracking-widest uppercase text-white">
+            DRYER 3 — HMI MONITOR
+          </span>
         </div>
+
         <button
           onClick={() => toggleDryer(dryer.dryerId)}
-          className={`px-4 py-2 font-bold uppercase border-2 border-black cursor-pointer ${isRunning ? 'bg-[#00FF00] text-black' : 'bg-[#FF0000] text-white'}`}
+          className={`px-4 py-1.5 text-xs font-bold uppercase tracking-widest border-2 cursor-pointer transition-all ${
+            isRunning
+              ? 'bg-[#052E16] border-[#00FF66] text-[#00FF66] shadow-[0_0_10px_rgba(0,255,102,0.2)]'
+              : 'bg-[#450A0A] border-[#EF4444] text-[#EF4444]'
+          }`}
         >
-          {dryer.status}
+          STATUS: {dryer.status}
         </button>
       </div>
 
-      {/* THREE COLUMNS MATCHING CH1.D1 TAGS */}
-      <div className="flex flex-col lg:flex-row w-full max-w-[1300px] justify-between gap-4 mt-2">
-        {/* UPPER TUNNEL */}
-        <div className={`${boxStyle} flex-1`}>
-          <h2 className={titleStyle}>UPPER TUNNEL</h2>
-          {renderRows(upperTunnelTags)}
-        </div>
+      {/* Two SCADA Tunnel Panels */}
+      <div className="w-full max-w-[1260px] grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {tunnels.map((tunnel) => (
+          <section
+            key={tunnel.title}
+            className="bg-[#111827] border-2 border-[#334155] flex flex-col shadow-xl"
+          >
+            {/* Panel Title Bar */}
+            <div className="bg-[#1E293B] border-b-2 border-[#334155] px-4 py-2.5 flex items-center justify-between">
+              <span className="text-sm font-bold tracking-[0.18em] text-[#38BDF8] uppercase">
+                {tunnel.title}
+              </span>
+              <span className="text-[10px] tracking-widest uppercase px-2 py-0.5 bg-[#090E17] border border-[#334155] text-[#94A3B8]">
+                LIVE TELEMETRY
+              </span>
+            </div>
 
-        {/* LOWER TUNNEL */}
-        <div className={`${boxStyle} flex-1`}>
-          <h2 className={titleStyle}>LOWER TUNNEL</h2>
-          {renderRows(lowerTunnelTags)}
-        </div>
+            <div className="p-4 flex flex-col gap-4">
+              {/* Top Primary Readouts: Average Temp & Pressure */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="bg-[#05080F] border border-[#334155] p-3 flex flex-col justify-between">
+                  <span className="text-[11px] font-bold tracking-widest text-[#E2E8F0] uppercase">
+                    {tunnel.avgLabel}
+                  </span>
+                  <div className="mt-2 flex items-baseline justify-end gap-1.5">
+                    <span className="text-2xl font-bold text-[#00FF66] tabular-nums drop-shadow-[0_0_6px_rgba(0,255,102,0.35)]">
+                      {formatVal(tunnel.avgValue)}
+                    </span>
+                    <span className="text-xs text-[#CBD5E1]">°C</span>
+                  </div>
+                </div>
 
-        {/* BIN STATUS */}
-        <div className={`${boxStyle} flex-1`}>
-          <h2 className={titleStyle}>BIN STATUS</h2>
-          {renderRows(binTags)}
-        </div>
+                <div className="bg-[#05080F] border border-[#334155] p-3 flex flex-col justify-between">
+                  <span className="text-[11px] font-bold tracking-widest text-[#E2E8F0] uppercase">
+                    {tunnel.pressureLabel}
+                  </span>
+                  <div className="mt-2 flex items-baseline justify-end gap-1.5">
+                    <span className="text-2xl font-bold text-[#FBBF24] tabular-nums drop-shadow-[0_0_6px_rgba(251,191,36,0.35)]">
+                      {formatVal(tunnel.pressureValue)}
+                    </span>
+                    <span className="text-xs text-[#CBD5E1]">mmWc</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* SCADA Tunnel Flow Mimic Strip */}
+              <div className="bg-[#070B14] border border-[#1E293B] px-3 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+                <div className="flex flex-col items-center flex-1">
+                  <span className="text-[#CBD5E1] font-bold text-[10px] tracking-wider uppercase">START</span>
+                  <span className="text-[#00FF66] font-bold tabular-nums">{formatVal(tunnel.startTemp)}°C</span>
+                </div>
+                <span className={`text-sm font-bold ${isRunning ? 'text-[#38BDF8] animate-pulse' : 'text-[#475569]'}`}>──▶</span>
+                <div className="flex flex-col items-center flex-1">
+                  <span className="text-[#CBD5E1] font-bold text-[10px] tracking-wider uppercase">MID</span>
+                  <span className="text-[#00FF66] font-bold tabular-nums">{formatVal(tunnel.midTemp)}°C</span>
+                </div>
+                <span className={`text-sm font-bold ${isRunning ? 'text-[#38BDF8] animate-pulse' : 'text-[#475569]'}`}>──▶</span>
+                <div className="flex flex-col items-center flex-1">
+                  <span className="text-[#CBD5E1] font-bold text-[10px] tracking-wider uppercase">END</span>
+                  <span className="text-[#00FF66] font-bold tabular-nums">{formatVal(tunnel.endTemp)}°C</span>
+                </div>
+              </div>
+
+              {/* Zone Digital Readout Table */}
+              <div className="border border-[#334155] divide-y divide-[#1E293B]">
+                {tunnel.rows.map((tag) => (
+                  <div
+                    key={tag.label}
+                    className="px-3 py-2.5 flex items-center justify-between gap-3 bg-[#0D1320] hover:bg-[#151E30] transition-colors"
+                  >
+                    <span className="text-xs font-bold tracking-wider text-white uppercase">
+                      {tag.label}
+                    </span>
+                    <div className="bg-[#05080F] border border-[#1E293B] px-3 py-1 min-w-[112px] flex items-baseline justify-end gap-1.5 shrink-0">
+                      <span className={`text-base font-bold tabular-nums ${tag.color}`}>
+                        {formatVal(tag.value)}
+                      </span>
+                      <span className="text-[11px] text-[#94A3B8] w-5 text-left">{tag.unit}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

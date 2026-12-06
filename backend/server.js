@@ -23,11 +23,11 @@ import {
   pollAllTags 
 } from './opcua/client.js';
 
-import authRouter, { requireAuth } from './routes/auth.js';
+import authRouter, { requireAuth, requireSuperAdmin } from './routes/auth.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const settingsPath = path.join(__dirname, './config/settings.json');
+import { getConfigPath, getFrontendDistPath } from './config/paths.js';
+
+const settingsPath = getConfigPath('settings.json');
 
 const app = express();
 const httpServer = createServer(app);
@@ -112,21 +112,25 @@ app.post('/api/alarms/acknowledge-all', (req, res) => {
   res.json({ success: true, alarms });
 });
 
-app.get('/api/settings', (req, res) => {
+app.get('/api/settings', requireSuperAdmin, (req, res) => {
   const settings = readSettings();
   const connStatus = getOpcConnectionStatus();
   res.json({ ...settings, opcStatus: connStatus });
 });
 
-app.post('/api/settings', async (req, res) => {
+app.post('/api/settings', requireSuperAdmin, async (req, res) => {
   const oldSettings = readSettings();
   const newSettings = req.body;
   
   const merged = { ...oldSettings, ...newSettings };
   saveSettings(merged);
   
-  if (oldSettings.opcUaEndpoint !== merged.opcUaEndpoint) {
-    console.log("[Server] OPC UA endpoint changed. Reconnecting...");
+  if (
+    oldSettings.opcUaEndpoint !== merged.opcUaEndpoint ||
+    oldSettings.opcServerIp !== merged.opcServerIp ||
+    oldSettings.opcServerPort !== merged.opcServerPort
+  ) {
+    console.log("[Server] OPC UA connection settings changed. Reconnecting...");
     connectOpcUa().catch(console.error);
   }
   
@@ -134,7 +138,7 @@ app.post('/api/settings', async (req, res) => {
   res.json({ success: true, settings: merged });
 });
 
-app.post('/api/settings/test-link', async (req, res) => {
+app.post('/api/settings/test-link', requireSuperAdmin, async (req, res) => {
   const { endpoint } = req.body;
   if (!endpoint) {
     return res.status(400).json({ error: "Endpoint required" });
@@ -198,7 +202,7 @@ io.on('connection', (socket) => {
 
 
 // Serve frontend static files
-const frontendDist = path.join(__dirname, '../frontend/dist');
+const frontendDist = getFrontendDistPath();
 if (fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
   app.get('*', (req, res) => {

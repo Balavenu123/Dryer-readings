@@ -1,16 +1,13 @@
 import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { getConfigPath } from '../config/paths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const settingsPath = path.join(__dirname, '../config/settings.json');
+const settingsPath = getConfigPath('settings.json');
 
 // Default initial state matching KEPServerEX Channel/Device: CH1.D1
 let dryers = [
   {
     dryerId: 1,
-    name: "Dryer 1",
+    name: "Dryer 3",
     channelName: "CH1.D1",
     moduleId: "D1",
     status: "Running",
@@ -37,13 +34,15 @@ let dryers = [
       bottomTunnelMidTemp: 142.0,
       bottomTunnelStartHumidity: 55.4,
       bottomTunnelStartTemp: 144.5,
+      bottomTunnelAvgTemp: 141.7,
       topTunnelEndHumidity: 42.1,
       topTunnelEndTemp: 141.2,
       topTunnelMidHumidity: 48.6,
       topTunnelMidTemp: 145.0,
       topTunnelPressure: 2.4,
       topTunnelStartHumidity: 52.3,
-      topTunnelStartTemp: 147.8
+      topTunnelStartTemp: 147.8,
+      topTunnelAvgTemp: 144.7
     }
   }
 ];
@@ -53,7 +52,7 @@ let alarms = [
   {
     id: "a1",
     severity: "CRITICAL",
-    machine: "Dryer 1",
+    machine: "Dryer 3",
     sensor: "T_OUT_HI",
     description: "Bottom tunnel end temperature exceeds high limit",
     timestamp: new Date(Date.now() - 3600000).toISOString(),
@@ -106,7 +105,9 @@ export function updateTelemetry() {
         topTunnelMidTemp: dryer.topTemp,
         topTunnelPressure: dryer.topPressure,
         topTunnelStartHumidity: ambientHumidity,
-        topTunnelStartTemp: dryer.topTemp
+        topTunnelStartTemp: dryer.topTemp,
+        bottomTunnelAvgTemp: dryer.bottomTemp,
+        topTunnelAvgTemp: dryer.topTemp
       };
       
       dryer.timestamp = new Date().toISOString();
@@ -140,7 +141,9 @@ export function updateTelemetry() {
       topTunnelMidTemp: dryer.topTemp,
       topTunnelPressure: dryer.topPressure,
       topTunnelStartHumidity: parseFloat((52.0 + noise(3.0)).toFixed(1)),
-      topTunnelStartTemp: parseFloat((dryer.topTemp + 2.8 + noise(1.0)).toFixed(1))
+      topTunnelStartTemp: parseFloat((dryer.topTemp + 2.8 + noise(1.0)).toFixed(1)),
+      bottomTunnelAvgTemp: parseFloat((dryer.bottomTemp - 0.3 + noise(0.6)).toFixed(1)),
+      topTunnelAvgTemp: parseFloat((dryer.topTemp - 0.3 + noise(0.6)).toFixed(1))
     };
 
     // Check and trigger simulated alarms based on configured limits
@@ -247,7 +250,9 @@ export function toggleDryerStatus(dryerId) {
           topTunnelMidTemp: isRun ? 145.0 : 24.0,
           topTunnelPressure: isRun ? 2.4 : 0.1,
           topTunnelStartHumidity: isRun ? 52.3 : 71.0,
-          topTunnelStartTemp: isRun ? 147.8 : 24.5
+          topTunnelStartTemp: isRun ? 147.8 : 24.5,
+          bottomTunnelAvgTemp: isRun ? 141.7 : 23.1,
+          topTunnelAvgTemp: isRun ? 144.7 : 24.1
         }
       };
     }

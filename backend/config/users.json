@@ -5,5 +5,19 @@
     "passwordHash": "$2b$10$CQMcoXKpsevlYYrxLsT2bu7BWfCmT6R2WMFG7RPB.QoUreVhMd9xu",
     "role": "superadmin",
     "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "ae5df379-4ca7-4b34-9825-1141a46acf9a",
+    "username": "admin",
+    "passwordHash": "$2b$10$GzV5ORc3ACUb75e/qiU/OOyyde9zTXgb9NQDvimP5TCVJXBRuue4y",
+    "role": "admin",
+    "createdAt": "2026-12-06T05:53:36.537Z"
+  },
+  {
+    "id": "01970936-a86c-4f59-b981-97ef3e8016c6",
+    "username": "asd",
+    "passwordHash": "$2b$10$.hDpfgbFCB5szznOn6qmceD5IBmQNmkzG3afEEDUPnifMCOWa90ZO",
+    "role": "monitor",
+    "createdAt": "2026-12-06T05:54:13.107Z"
   }
 ]

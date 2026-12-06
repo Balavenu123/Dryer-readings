@@ -3,12 +3,10 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { v4 as uuidv4 } from 'uuid';
+import { getConfigPath } from '../config/paths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const usersPath = path.join(__dirname, '../config/users.json');
+const usersPath = getConfigPath('users.json');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dryer-scada-secret-key-change-in-prod';
 const JWT_EXPIRES = '12h';
@@ -52,6 +50,14 @@ export function requireSuperAdmin(req, res, next) {
   next();
 }
 
+// Middleware: admin or super admin
+export function requireAdminOrSuperAdmin(req, res, next) {
+  if (req.user?.role !== 'superadmin' && req.user?.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  next();
+}
+
 // ── Routes ─────────────────────────────────────────────────────────────────
 
 // POST /api/auth/login
@@ -89,21 +95,31 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
 
-// GET /api/auth/users  — list all monitor users (super admin only)
-router.get('/users', requireAuth, requireSuperAdmin, (req, res) => {
+// GET /api/auth/users  — list users (superadmin sees all, admin sees monitors)
+router.get('/users', requireAuth, requireAdminOrSuperAdmin, (req, res) => {
   const users = readUsers();
+  const visible = req.user.role === 'superadmin'
+    ? users
+    : users.filter(u => u.role === 'monitor');
   // Never send password hashes to the client
-  res.json(users.map(u => ({ id: u.id, username: u.username, role: u.role, createdAt: u.createdAt })));
+  res.json(visible.map(u => ({ id: u.id, username: u.username, role: u.role, createdAt: u.createdAt })));
 });
 
-// POST /api/auth/users  — create a monitor user (super admin only)
-router.post('/users', requireAuth, requireSuperAdmin, async (req, res) => {
-  const { username, password } = req.body;
+// POST /api/auth/users  — create user (superadmin: admin/monitor, admin: monitor only)
+router.post('/users', requireAuth, requireAdminOrSuperAdmin, async (req, res) => {
+  const { username, password, role } = req.body;
   if (!username || !password) {
     return res.status(400).json({ error: 'Username and password required' });
   }
   if (password.length < 6) {
     return res.status(400).json({ error: 'Password must be at least 6 characters' });
+  }
+
+  let targetRole = 'monitor';
+  if (req.user.role === 'superadmin') {
+    targetRole = role === 'admin' ? 'admin' : 'monitor';
+  } else if (role && role !== 'monitor') {
+    return res.status(403).json({ error: 'Only superadmin can create admin accounts' });
   }
 
   const users = readUsers();
@@ -116,7 +132,7 @@ router.post('/users', requireAuth, requireSuperAdmin, async (req, res) => {
     id: uuidv4(),
     username,
     passwordHash,
-    role: 'monitor',
+    role: targetRole,
     createdAt: new Date().toISOString()
   };
 
@@ -126,8 +142,8 @@ router.post('/users', requireAuth, requireSuperAdmin, async (req, res) => {
   res.status(201).json({ id: newUser.id, username: newUser.username, role: newUser.role, createdAt: newUser.createdAt });
 });
 
-// DELETE /api/auth/users/:id  — delete a monitor user (super admin only, cannot delete self)
-router.delete('/users/:id', requireAuth, requireSuperAdmin, (req, res) => {
+// DELETE /api/auth/users/:id  — delete a user (superadmin: non-superadmin, admin: monitor only)
+router.delete('/users/:id', requireAuth, requireAdminOrSuperAdmin, (req, res) => {
   const users = readUsers();
   const target = users.find(u => u.id === req.params.id);
 
@@ -137,14 +153,17 @@ router.delete('/users/:id', requireAuth, requireSuperAdmin, (req, res) => {
   if (target.role === 'superadmin') {
     return res.status(403).json({ error: 'Cannot delete super admin' });
   }
+  if (req.user.role === 'admin' && target.role !== 'monitor') {
+    return res.status(403).json({ error: 'Admins can only manage monitor accounts' });
+  }
 
   const updated = users.filter(u => u.id !== req.params.id);
   saveUsers(updated);
   res.json({ success: true });
 });
 
-// PUT /api/auth/users/:id/password  — reset a monitor user password (super admin only)
-router.put('/users/:id/password', requireAuth, requireSuperAdmin, async (req, res) => {
+// PUT /api/auth/users/:id/password  — reset user password (superadmin: any non-superadmin, admin: monitor only)
+router.put('/users/:id/password', requireAuth, requireAdminOrSuperAdmin, async (req, res) => {
   const { password } = req.body;
   if (!password || password.length < 6) {
     return res.status(400).json({ error: 'Password must be at least 6 characters' });
@@ -154,6 +173,12 @@ router.put('/users/:id/password', requireAuth, requireSuperAdmin, async (req, re
   const idx = users.findIndex(u => u.id === req.params.id);
   if (idx === -1) {
     return res.status(404).json({ error: 'User not found' });
+  }
+  if (users[idx].role === 'superadmin' && req.user.role !== 'superadmin') {
+    return res.status(403).json({ error: 'Cannot modify super admin' });
+  }
+  if (req.user.role === 'admin' && users[idx].role !== 'monitor') {
+    return res.status(403).json({ error: 'Admins can only manage monitor accounts' });
   }
 
   users[idx].passwordHash = await bcrypt.hash(password, 10);

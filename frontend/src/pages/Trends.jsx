@@ -4,7 +4,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 
 export default function Trends() {
   const { telemetry } = useSocket();
-  const [selectedDryer, setSelectedDryer] = useState('Dryer 1');
+  const [selectedDryer, setSelectedDryer] = useState('Dryer 3');
   const [selectedSection, setSelectedSection] = useState('Top Tunnel');
   const [timeWindow, setTimeWindow] = useState('24h');
   const [trendData, setTrendData] = useState([]);
@@ -99,7 +99,7 @@ export default function Trends() {
                 onChange={(e) => setSelectedDryer(e.target.value)}
                 className="appearance-none bg-surface-container-low border border-outline-variant text-on-surface text-body-md px-4 py-2 pr-10 rounded focus:border-primary focus:ring-0 outline-none cursor-pointer"
               >
-                <option>Dryer 1</option>
+                <option>Dryer 3</option>
               </select>
               <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
             </div>
