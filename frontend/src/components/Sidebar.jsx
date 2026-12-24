@@ -36,6 +36,14 @@ export default function Sidebar({ isOpen = false, onClose }) {
           <span className="material-symbols-outlined">air</span>
           <span>Aishwarya Dryer 3</span>
         </NavLink>
+        <NavLink to="/dryer/2" className={getLinkClass} onClick={onClose}>
+          <span className="material-symbols-outlined">air</span>
+          <span>Eluru PSPL Dryer11</span>
+        </NavLink>
+        <NavLink to="/dryer/3" className={getLinkClass} onClick={onClose}>
+          <span className="material-symbols-outlined">air</span>
+          <span>Eluru PSPL Dryer12</span>
+        </NavLink>
         {user?.role === 'superadmin' && (
           <NavLink to="/settings" className={getLinkClass} onClick={onClose}>
             <span className="material-symbols-outlined">settings</span>

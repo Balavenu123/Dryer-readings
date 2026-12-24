@@ -60,9 +60,10 @@ function MainLayout() {
 
   const getPageTitle = () => {
     const path = location.pathname;
-    if (path.startsWith('/dryer/')) {
-      return 'Dryer 3 Details';
-    }
+    if (path === '/dryer/1') return 'Aishwarya Dryer 3 Details';
+    if (path === '/dryer/2') return 'Eluru PSPL Dryer11 Details';
+    if (path === '/dryer/3') return 'Eluru PSPL Dryer12 Details';
+    if (path.startsWith('/dryer/')) return 'Dryer Details';
     if (path === '/trends') return 'Historical Trends';
     if (path === '/settings') return 'System Configuration';
     if (path === '/admin') return 'User Management';

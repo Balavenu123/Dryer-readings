@@ -14,9 +14,11 @@ let isConnecting = false;
 let connectionStatus = "Disconnected";
 let usingSimulator = true;
 
-// Map tags to nodeIds. Matches KEPServerEX channel & device: CH1.D1
+// Map tags to nodeIds. Matches KEPServerEX channel & devices: CH1.D1, CH1.D2, CH1.D3
 const channelsMap = {
-  1: "CH1.D1"
+  1: "CH1.D1",
+  2: "CH1.D2",
+  3: "CH1.D3"
 };
 
 const tagDefinitions = {

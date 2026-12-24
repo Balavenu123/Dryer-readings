@@ -3,19 +3,19 @@ import { getConfigPath } from '../config/paths.js';
 
 const settingsPath = getConfigPath('settings.json');
 
-// Default initial state matching KEPServerEX Channel/Device: CH1.D1
-let dryers = [
-  {
-    dryerId: 1,
-    name: "Dryer 3",
-    channelName: "CH1.D1",
-    moduleId: "D1",
+// Default initial state matching KEPServerEX Channel/Devices: CH1.D1, CH1.D2, CH1.D3
+function createInitialDryer(dryerId, name, channelName, moduleId, baseTemp = 145.0, basePress = 2.4) {
+  return {
+    dryerId,
+    name,
+    channelName,
+    moduleId,
     status: "Running",
     timestamp: new Date().toISOString(),
-    topTemp: 145.0,
-    bottomTemp: 142.0,
-    topPressure: 2.4,
-    bottomPressure: 2.3,
+    topTemp: baseTemp,
+    bottomTemp: parseFloat((baseTemp - 3.0).toFixed(1)),
+    topPressure: basePress,
+    bottomPressure: parseFloat((basePress - 0.1).toFixed(2)),
     binStatus: {
       completedBins: null,
       downAirUnderProcess: 1,
@@ -27,24 +27,30 @@ let dryers = [
     tempRh: {
       boilerHeaderTemp: null,
       boilerHeaderTopStartTemp: null,
-      bottomTunnelPressure: 2.3,
+      bottomTunnelPressure: parseFloat((basePress - 0.1).toFixed(2)),
       bottomTunnelEndHumidity: 45.2,
-      bottomTunnelEndTemp: 138.5,
+      bottomTunnelEndTemp: parseFloat((baseTemp - 6.5).toFixed(1)),
       bottomTunnelMidHumidity: 50.1,
-      bottomTunnelMidTemp: 142.0,
+      bottomTunnelMidTemp: parseFloat((baseTemp - 3.0).toFixed(1)),
       bottomTunnelStartHumidity: 55.4,
-      bottomTunnelStartTemp: 144.5,
-      bottomTunnelAvgTemp: 141.7,
+      bottomTunnelStartTemp: parseFloat((baseTemp - 0.5).toFixed(1)),
+      bottomTunnelAvgTemp: parseFloat((baseTemp - 3.3).toFixed(1)),
       topTunnelEndHumidity: 42.1,
-      topTunnelEndTemp: 141.2,
+      topTunnelEndTemp: parseFloat((baseTemp - 3.8).toFixed(1)),
       topTunnelMidHumidity: 48.6,
-      topTunnelMidTemp: 145.0,
-      topTunnelPressure: 2.4,
+      topTunnelMidTemp: baseTemp,
+      topTunnelPressure: basePress,
       topTunnelStartHumidity: 52.3,
-      topTunnelStartTemp: 147.8,
-      topTunnelAvgTemp: 144.7
+      topTunnelStartTemp: parseFloat((baseTemp + 2.8).toFixed(1)),
+      topTunnelAvgTemp: parseFloat((baseTemp - 0.3).toFixed(1))
     }
-  }
+  };
+}
+
+let dryers = [
+  createInitialDryer(1, "Aishwarya Dryer 3", "CH1.D1", "D1", 145.0, 2.4),
+  createInitialDryer(2, "Eluru PSPL Dryer11", "CH1.D2", "D2", 146.5, 2.5),
+  createInitialDryer(3, "Eluru PSPL Dryer12", "CH1.D3", "D3", 144.0, 2.3)
 ];
 
 // Active alarm log
