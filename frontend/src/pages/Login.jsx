@@ -30,23 +30,25 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         {/* Logo + brand */}
-        <div className="flex flex-col items-center mb-10 gap-3">
-          <img src={advantaLogo} alt="Advanta" className="h-20 w-20 object-contain" />
-          <h1 className="text-3xl font-black uppercase tracking-[0.18em] font-sans" style={{ color: '#adc7ff' }}>
-            Advanta
-          </h1>
-          <p className="text-on-surface-variant font-label-sm text-sm uppercase tracking-widest">
-            DryerFlow SCADA Panel
+        <div className="flex flex-col items-center mb-8 gap-3">
+          <div className="bg-white rounded-lg px-5 py-2.5 flex items-center gap-3 shadow-lg">
+            <img src={advantaLogo} alt="Advanta" className="h-12 w-12 object-contain" />
+            <h1 className="text-2xl font-black uppercase tracking-[0.18em] font-sans" style={{ color: '#173164' }}>
+              Advanta
+            </h1>
+          </div>
+          <p className="text-blue-200 font-bold text-xs uppercase tracking-widest">
+            Corn Seed Dryer — SCADA Monitoring &amp; Control
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-surface-container border border-outline-variant rounded-lg p-8">
-          <h2 className="font-headline-md text-on-background text-lg font-bold mb-6 text-center">
-            Sign In
+        <div className="scada-card rounded-lg p-8">
+          <h2 className="text-white text-lg font-extrabold uppercase tracking-wider mb-6 text-center">
+            Operator Sign In
           </h2>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">

@@ -58,7 +58,7 @@ let alarms = [
   {
     id: "a1",
     severity: "CRITICAL",
-    machine: "Dryer 3",
+    machine: "Aishwarya Dryer 3",
     sensor: "T_OUT_HI",
     description: "Bottom tunnel end temperature exceeds high limit",
     timestamp: new Date(Date.now() - 3600000).toISOString(),

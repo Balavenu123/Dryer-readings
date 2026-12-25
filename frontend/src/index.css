@@ -84,11 +84,55 @@
 }
 
 body {
-  background-color: #10131b;
-  color: #e0e2ed;
+  background: linear-gradient(180deg, #0284c7 0%, #38bdf8 45%, #0369a1 100%);
+  color: #ffffff;
   font-family: 'Inter', sans-serif;
   margin: 0;
   overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Classic Industrial SCADA / HMI Theme Helpers */
+.scada-header-bar {
+  background: linear-gradient(180deg, #0e3878 0%, #092554 100%);
+  border-bottom: 2px solid #2563eb;
+}
+
+.scada-nav-strip {
+  background: linear-gradient(180deg, #1b65c7 0%, #0f4596 100%);
+  border-bottom: 1px solid #3b82f6;
+}
+
+.scada-tab {
+  background: linear-gradient(180deg, #184e9e 0%, #0e3570 100%);
+  border: 1px solid #3b82f6;
+  color: #e2e8f0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.scada-tab:hover {
+  background: linear-gradient(180deg, #2563eb 0%, #15499e 100%);
+  color: #ffffff;
+}
+
+.scada-tab-active {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 1px solid #93c5fd;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.scada-card {
+  background: linear-gradient(180deg, #0a316b 0%, #051c42 100%);
+  border: 1.5px solid #7dd3fc;
+  box-shadow: 0 6px 18px rgba(3, 21, 52, 0.45), inset 0 1px 0 rgba(186, 230, 253, 0.25);
+}
+
+.scada-overlay-card {
+  background: rgba(11, 42, 91, 0.88);
+  border: 1.5px solid #60a5fa;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
 }
 
 /* Scrollbar styling for SCADA look */
@@ -97,7 +141,7 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #10131b;
+  background: #081c3f;
 }
 ::-webkit-scrollbar-thumb {
   background: #272a32;
